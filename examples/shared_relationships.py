@@ -23,7 +23,9 @@ def linear_energy_savings(progress: float, maximum_energy_savings: Energy, energ
 
 
 @equation
-def linear_emissions_savings(progress: float, maximum_emissions_savings: Emissions, emissions_savings: Emissions) -> bool:
+def linear_emissions_savings(
+    progress: float, maximum_emissions_savings: Emissions, emissions_savings: Emissions
+) -> bool:
     return emissions_savings == maximum_emissions_savings * progress
 
 
