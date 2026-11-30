@@ -1,16 +1,17 @@
 from typing import Annotated
 
 from bilt import Implementation, Interface, Quantity, equation, field, system
-from bilt.units.dimensions import ENERGY, MASS
+from bilt.units.dimensions import DIMENSIONLESS, ENERGY, MASS
 
+Ratio = Annotated[Quantity, DIMENSIONLESS]
 Energy = Annotated[Quantity, ENERGY]
 Emissions = Annotated[Quantity, MASS]
 
 
 @system
 class Savings(metaclass=Interface):
-    progress: float = field()
-    fraction: float = field()
+    progress: Ratio = field()
+    fraction: Ratio = field()
     maximum_energy_savings: Energy = field()
     maximum_emissions_savings: Emissions = field()
     energy_savings: Energy = field()
@@ -18,39 +19,39 @@ class Savings(metaclass=Interface):
 
 
 @equation
-def linear_energy_savings(progress: float, maximum_energy_savings: Energy, energy_savings: Energy) -> bool:
+def linear_energy_savings(progress: Ratio, maximum_energy_savings: Energy, energy_savings: Energy) -> bool:
     return energy_savings == maximum_energy_savings * progress
 
 
 @equation
 def linear_emissions_savings(
-    progress: float, maximum_emissions_savings: Emissions, emissions_savings: Emissions
+    progress: Ratio, maximum_emissions_savings: Emissions, emissions_savings: Emissions
 ) -> bool:
     return emissions_savings == maximum_emissions_savings * progress
 
 
 @equation
-def logistic_energy_savings(progress: float, maximum_energy_savings: Energy, energy_savings: Energy) -> bool:
+def logistic_energy_savings(progress: Ratio, maximum_energy_savings: Energy, energy_savings: Energy) -> bool:
     return energy_savings == maximum_energy_savings / (1 + 99 ** (1 - 2 * progress))
 
 
 @equation
-def linear_rollout(progress: float, fraction: float) -> bool:
+def linear_rollout(progress: Ratio, fraction: Ratio) -> bool:
     return fraction == progress
 
 
 @equation
-def logistic_rollout(progress: float, fraction: float) -> bool:
+def logistic_rollout(progress: Ratio, fraction: Ratio) -> bool:
     return fraction == 1 / (1 + 99 ** (1 - 2 * progress))
 
 
 @equation
-def energy_balance(fraction: float, maximum_energy_savings: Energy, energy_savings: Energy) -> bool:
+def energy_balance(fraction: Ratio, maximum_energy_savings: Energy, energy_savings: Energy) -> bool:
     return energy_savings == maximum_energy_savings * fraction
 
 
 @equation
-def emissions_balance(fraction: float, maximum_emissions_savings: Emissions, emissions_savings: Emissions) -> bool:
+def emissions_balance(fraction: Ratio, maximum_emissions_savings: Emissions, emissions_savings: Emissions) -> bool:
     return emissions_savings == maximum_emissions_savings * fraction
 
 
