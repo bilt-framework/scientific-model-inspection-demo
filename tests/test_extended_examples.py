@@ -75,5 +75,5 @@ def test_flow_control_forward(requested: float, capacity: float) -> None:
 
 @pytest.mark.parametrize("delivered", [2.0, 5.0])
 def test_flow_control_inverse(delivered: float) -> None:
-    with flow.model, pytest.raises(BiltAnalysisError, match="through a conditional"):
+    with flow.model, pytest.raises(BiltAnalysisError, match="Cannot compute requested_flow"):
         _ = flow.FlowControl(delivered_flow=delivered, capacity=5.0).requested_flow
