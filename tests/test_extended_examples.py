@@ -1,6 +1,6 @@
 import pytest
 from bilt.errors import BiltAnalysisError
-from bilt.units import joule, kelvin, kilogram, meter, newton, watt
+from bilt.units import UNITLESS, joule, kelvin, kilogram, meter, newton, watt
 
 from examples import coupled_systems as springs
 from examples import missing_inputs as heat
@@ -11,7 +11,7 @@ from examples import unsupported_inverse as flow
 @pytest.mark.parametrize("progress", [0.0, 0.25, 0.5, 0.75, 1.0])
 def test_shared_rollout(progress: float) -> None:
     inputs = {
-        "progress": progress,
+        "progress": progress * UNITLESS,
         "maximum_energy_savings": 100.0 * joule,
         "maximum_emissions_savings": 20.0 * kilogram,
     }
