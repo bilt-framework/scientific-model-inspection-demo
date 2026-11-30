@@ -1,0 +1,7 @@
+# Provenance
+
+The models use standard textbook relationships and invented inputs. They were written for this demonstrator and do not reproduce proprietary source code or data.
+
+The examples are motivated by scientific software development experience. The redundant constraint example illustrates a class of composition problem encountered in practice. The other examples illustrate opportunities for mathematical reuse and the limits of dimensional checks.
+
+No claim is made about AI authorship of historical issues or the effect of inspection on agent performance.
