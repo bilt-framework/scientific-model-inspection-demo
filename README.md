@@ -9,6 +9,10 @@ A few small examples of problems that can arise when developing scientific model
 | [Redundant constraints](examples/redundant_constraints.py) | Two working models define the same quantity. Connecting them introduces a redundant constraint. |
 | [Missed calculation route](examples/missed_calculation_route.py) | A new calculation can be performed using existing equations, without writing more mathematics. |
 | [Incorrect physics](examples/incorrect_physics.py) | A dimensionally consistent, executable equation can still be scientifically wrong. |
+| [Shared relationships](examples/shared_relationships.py) | Changing a duplicated assumption can leave downstream results inconsistent. |
+| [Coupled systems](examples/coupled_systems.py) | An inverse calculation needs a coupled solve across two existing subsystems. |
+| [Missing inputs](examples/missing_inputs.py) | A calculation needs information that the researcher has not supplied. |
+| [Unsupported inverse](examples/unsupported_inverse.py) | A mathematical relationship can be evaluated forwards but not inverted by Bilt. |
 
 ## Run
 
@@ -25,7 +29,7 @@ The tests check the intended behaviour, including the expected failure and the i
 
 ## What might inspection give us?
 
-For the first example we would like to know which equations cause the structural conflict. For the second we would like to know whether a calculation is already supported and which equations it uses. For the third we would like to know what has and has not been checked.
+For the first example we would like to know which equations cause the structural conflict. For the second we would like to know whether a calculation is already supported and which equations it uses. For the third we would like to know what has and has not been checked. The remaining examples explore downstream dependencies, coupled solves, missing information and limitations of the solver.
 
 [Example reports](inspection_reports/README.md) illustrate the information an inspection interface might provide. They are not output from an existing Bilt API.
 
