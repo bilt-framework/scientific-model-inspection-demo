@@ -69,6 +69,7 @@ def test_cli_emits_json() -> None:
 def test_cli_rejects_unknown_variant() -> None:
     result = subprocess.run(
         [sys.executable, "-m", "verification", "combustion", "--variant", "absent"],
+        check=False,
         capture_output=True,
         text=True,
     )
