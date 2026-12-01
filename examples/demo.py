@@ -1,8 +1,7 @@
 from bilt.errors import BiltAnalysisError
 from bilt.units import ampere, joule, kilogram, meter, second, volt, watt
 
-from examples import combustion
-from examples import conservation_demo
+from examples import combustion, conservation_demo
 from examples import incorrect_physics as physics
 from examples import missed_calculation_route as route
 from examples import redundant_constraints as composition
