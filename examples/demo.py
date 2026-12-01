@@ -1,7 +1,7 @@
 from bilt.errors import BiltAnalysisError
 from bilt.units import ampere, joule, kilogram, meter, second, volt, watt
 
-from examples import combustion
+from examples import combustion, conservation_demo
 from examples import incorrect_physics as physics
 from examples import missed_calculation_route as route
 from examples import redundant_constraints as composition
@@ -46,6 +46,8 @@ def main() -> None:
             carbon_dioxide = result.carbon_dioxide.convert_to(kilogram).value
             water = result.water.convert_to(kilogram).value
             print(f"{label}: {carbon_dioxide} kg CO2, {water} kg H2O")
+
+    conservation_demo.main()
 
 
 if __name__ == "__main__":
