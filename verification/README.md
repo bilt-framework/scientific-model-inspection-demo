@@ -41,3 +41,45 @@ scientific validity or full hierarchical model semantics.
 Private Bilt access is isolated in the adapter, which is tied to the pinned
 0.4.1 revision. Future work should establish a stable public inspection
 interface and use these rows to check independently declared invariants.
+
+## Exact affine conservation
+
+The symbolic conservation prototype builds independently declared material
+balance rows and tests whether they follow from the extracted Bilt equations.
+It performs exact rational row reduction of the model equations once, then
+reduces each property against those rows. A zero residual establishes an
+identity over the real affine solution space; a nonzero residual yields an
+explicit algebraic counterexample. Inconsistent or unsupported models do not
+receive vacuous proofs.
+
+```python
+from examples import combustion
+from verification.bilt_adapter import inspect_model
+from verification.symbolic_conservation import check_symbolic_conservation
+
+results = check_symbolic_conservation(
+    inspect_model(combustion.elemental_error_model),
+    ("fuel", "oxygen"),
+    ("carbon_dioxide", "water"),
+    combustion.compositions,
+    basis="elements",
+    constituents=("carbon", "hydrogen", "oxygen"),
+)
+assert results["total_mass"].status == "verified"
+assert results["carbon"].status == "violated"
+```
+
+Missing or incompatible composition makes constituent checks unknown while
+leaving the total mass check independent. The returned residual is expressed
+in free variables selected by row reduction, not necessarily the caller's
+declared input variables. The checker does not assume physical positivity,
+input ranges, tensor behaviour or floating-point execution. Its counterexamples
+satisfy the affine equations but are not necessarily admissible physical
+states. Verified means an algebraic identity under the stated assumptions,
+not that the model is scientifically correct or has a unique solution.
+
+The existing fuel-blending equation uses a binary floating-point approximation
+to 3/7. Its intended 70:30 provenance ratio passes numerical tolerance tests
+but is not an exact rational identity of the traced equation. The symbolic
+checker deliberately reports this distinction rather than rationalising the
+stored coefficient. A future tolerance or interval policy should be explicit.
