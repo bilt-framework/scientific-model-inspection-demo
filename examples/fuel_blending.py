@@ -20,12 +20,12 @@ class FuelBlend(metaclass=Interface):
 
 @equation
 def feed_ratio(biofuel: Mass, fossil_fuel: Mass) -> bool:
-    return biofuel == (3.0 / 7.0) * fossil_fuel
+    return 7 * biofuel == 3 * fossil_fuel
 
 
 @equation
 def incorrect_feed_ratio(biofuel: Mass, fossil_fuel: Mass) -> bool:
-    return biofuel == (2.0 / 3.0) * fossil_fuel
+    return 3 * biofuel == 2 * fossil_fuel
 
 
 @equation

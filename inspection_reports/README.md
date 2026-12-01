@@ -1,6 +1,6 @@
 # Example inspection reports
 
-These are sketches of a possible interface, not recorded Bilt output.
+These are **illustrative sketches**, not recorded Bilt output. For actual generated conservation reports, use the [JSON CLI](../README.md#quick-start). The sketches below describe additional inspection capabilities proposed for future work.
 
 ## Redundant constraints
 

@@ -35,13 +35,11 @@ def test_variant_uses_actual_model_equations() -> None:
     )
 
 
-def test_float_coefficients_are_not_rationalised() -> None:
+def test_exact_blending_coefficients() -> None:
     result = inspect_model(fuel_blending.model)
     rows = {relationship.name: relationship for relationship in result.relationships}
-    coefficient = Fraction(3.0 / 7.0)
-    assert coefficient != Fraction(3, 7)
     assert rows["feed_ratio"].affine == AffineRelation(
-        (("biofuel", Fraction(1)), ("fossil_fuel", -coefficient)), Fraction(0)
+        (("biofuel", Fraction(7)), ("fossil_fuel", Fraction(-3))), Fraction(0)
     )
     assert rows["blending"].affine == AffineRelation(
         (("biofuel", Fraction(-1)), ("blended_fuel", Fraction(1)), ("fossil_fuel", Fraction(-1))),

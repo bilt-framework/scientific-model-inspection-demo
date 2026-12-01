@@ -8,7 +8,6 @@ from typing import Literal
 
 from examples.conservation_cases import CASES
 from verification.bilt_adapter import inspect_model
-from verification.conservation import check_conservation
 from verification.symbolic_conservation import check_symbolic_conservation
 
 Method = Literal["inspection", "numerical", "symbolic"]
@@ -78,14 +77,7 @@ def build_report(
     if not isfinite(mass) or mass < 0 or not isfinite(tolerance) or tolerance < 0:
         raise ValueError("Input mass and tolerance must be finite and non-negative")
     values = case.evaluate(mass)
-    result = check_conservation(
-        {name: values[name] for name in case.incoming},
-        {name: values[name] for name in case.outgoing},
-        case.compositions,
-        basis=case.basis,
-        constituents=case.constituents,
-        atol=tolerance,
-    )
+    result = case.check(values, atol=tolerance)
     report["evidence_scope"] = "One evaluated input; satisfied means within absolute tolerance, not a proof"
     report["inputs"] = {case.input_name: mass}
     report["boundary_values"] = values

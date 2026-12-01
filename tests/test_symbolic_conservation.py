@@ -1,7 +1,7 @@
 from fractions import Fraction
 
 import pytest
-from bilt import Implementation
+from bilt import Implementation, equation
 
 from examples import combustion, fuel_blending
 from verification.bilt_adapter import inspect_model
@@ -74,8 +74,36 @@ def test_unknown_fuel() -> None:
     assert result["carbon"].counterexample is None
 
 
+@pytest.mark.parametrize(
+    "model,expected",
+    [
+        (fuel_blending.model, ("verified", "verified", "verified")),
+        (fuel_blending.incorrect_model, ("verified", "violated", "violated")),
+    ],
+)
+def test_blending(model: Implementation, expected: tuple[str, ...]) -> None:
+    results = check_symbolic_conservation(
+        inspect_model(model),
+        ("fossil_fuel", "biofuel"),
+        ("blended_fuel",),
+        fuel_blending.compositions,
+        basis="provenance",
+        constituents=("fossil", "biogenic"),
+    )
+    assert tuple(result.status for result in results.values()) == expected
+
+
+@equation
+def approximate_ratio(biofuel: fuel_blending.Mass, fossil_fuel: fuel_blending.Mass) -> bool:
+    return biofuel == (3.0 / 7.0) * fossil_fuel
+
+
 def test_float_ratio_is_not_an_exact_rational_identity() -> None:
-    inspection = inspect_model(fuel_blending.model)
+    model = Implementation(fuel_blending.FuelBlend, [approximate_ratio, fuel_blending.blending])
+    inspection = inspect_model(model)
+    rows = {relationship.name: relationship for relationship in inspection.relationships}
+    assert rows["approximate_ratio"].affine is not None
+    assert dict(rows["approximate_ratio"].affine.coefficients)["fossil_fuel"] == -Fraction(3.0 / 7.0)
     result = check_symbolic_conservation(
         inspection,
         ("fossil_fuel", "biofuel"),
