@@ -1,5 +1,6 @@
 """Researcher-declared complete mass partitions, independent of domain and units."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from fractions import Fraction
 
@@ -43,3 +44,50 @@ def decompose_mass(mass: float, composition: Composition | None) -> dict[str, fl
     if composition is None:
         return None
     return {name: mass * float(fraction) for name, fraction in composition.fractions}
+
+
+def balance_requirements(
+    incoming: tuple[str, ...],
+    outgoing: tuple[str, ...],
+    compositions: Mapping[str, Composition | None],
+    *,
+    basis: str,
+    constituents: tuple[str, ...],
+) -> tuple[dict[str, dict[str, Fraction]], dict[str, str]]:
+    """Build signed mass balance coefficients independently of the model.
+
+    Total mass is always available; constituent requirements are omitted
+    when any boundary composition is unknown or incompatible.
+    """
+    names = incoming + outgoing
+    if not names:
+        raise ValueError("Declare at least one boundary quantity")
+    if len(set(names)) != len(names):
+        raise ValueError("Boundary quantities must be distinct")
+    if not basis.strip() or not constituents or any(not name.strip() for name in constituents):
+        raise ValueError("Declare a named composition basis and its constituents")
+    if len(set(constituents)) != len(constituents) or "total_mass" in constituents:
+        raise ValueError("Constituent names must be unique and cannot include total_mass")
+
+    signs = {name: Fraction(1) for name in incoming} | {name: Fraction(-1) for name in outgoing}
+    requirements = {"total_mass": signs}
+    issues = {}
+    for name in sorted(names):
+        composition = compositions.get(name)
+        if composition is None:
+            issues[name] = "missing_composition"
+        elif composition.basis != basis:
+            issues[name] = "incompatible_basis"
+        elif any(part not in constituents for part, fraction in composition.fractions if fraction):
+            issues[name] = "undeclared_constituent"
+
+    if not issues:
+        for part in constituents:
+            coefficients = {}
+            for name, sign in signs.items():
+                composition = compositions[name]
+                assert composition is not None
+                if coefficient := sign * composition.fraction(part):
+                    coefficients[name] = coefficient
+            requirements[part] = coefficients
+    return requirements, issues

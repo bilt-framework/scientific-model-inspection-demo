@@ -89,3 +89,8 @@ def test_symbolic_mode_rejects_numerical_options() -> None:
 def test_nonfinite_input_rejected() -> None:
     with pytest.raises(ValueError, match="finite"):
         build_report("combustion", method="numerical", input_mass=float("nan"))
+
+
+def test_correct_blend_symbolic_report() -> None:
+    report = build_report("fuel-blending")
+    assert all(property_["status"] == "verified" for property_ in report["properties"].values())

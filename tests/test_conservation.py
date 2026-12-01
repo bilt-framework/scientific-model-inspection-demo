@@ -121,3 +121,13 @@ def test_invalid_constituents(constituents: tuple[str, ...]) -> None:
 def test_empty_boundary() -> None:
     with pytest.raises(ValueError, match="boundary"):
         check_conservation({}, {}, {}, basis="example", constituents=("a",))
+
+
+def test_overlapping_boundary_is_rejected() -> None:
+    with pytest.raises(ValueError, match="distinct"):
+        check_conservation({"x": 1.0}, {"x": 1.0}, {}, basis="example", constituents=("a",))
+
+
+def test_reserved_constituent_is_rejected() -> None:
+    with pytest.raises(ValueError, match="total_mass"):
+        check_conservation({"x": 1.0}, {}, {}, basis="example", constituents=("total_mass",))
