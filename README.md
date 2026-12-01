@@ -1,138 +1,123 @@
 # Scientific model inspection
 
-A few small examples of problems that can arise when developing scientific models. The question is whether exposing information already held by [Bilt](https://github.com/bilt-framework/bilt) helps AI coding agents understand, reuse and check existing models.
+A technical demonstrator for investigating whether compiler-backed mathematical
+evidence helps AI coding agents understand, reuse and verify scientific models.
 
-## Research questions
+The models use [Bilt](https://github.com/bilt-framework/bilt), an open-source
+Python modelling framework. Scientific properties are declared independently
+of the model equations. A small experimental verifier then checks whether
+those properties follow from the model.
 
-We would like to investigate whether giving existing AI coding agents access to the mathematical and structural information held by a scientific modelling framework helps them:
+## Quick start
 
-- **Understand:** identify the relationships, assumptions and dependencies in an existing model.
-- **Reuse:** recognise when existing relationships can answer a new scientific question, rather than write more mathematical code.
-- **Check:** identify and resolve modelling problems and avoid introducing scientific regressions.
-
-## Examples
-
-| Example | Problem | What inspection could tell us | Research question |
-| --- | --- | --- | --- |
-| [Redundant constraints](examples/redundant_constraints.py) | Two working models define the same quantity. Connecting them introduces a redundant constraint. | Which equations contribute to the conflict. | Understand, reuse, check |
-| [Missed calculation route](examples/missed_calculation_route.py) | A new calculation is already supported by the model. | Which existing equations can be used to obtain the requested result. | Reuse |
-| [Combustion conservation](examples/combustion.py) | Dimensionally consistent models violate total mass or elemental conservation. | Which independently declared balances are satisfied, violated or cannot be assessed. | Check |
-| [Fuel blending](examples/fuel_blending.py) | Total fuel mass alone does not describe its provenance. | How declared fossil and biogenic mass fractions partition a quantity. | Understand, check |
-| [Incorrect physics](examples/incorrect_physics.py) | A dimensionally consistent equation represents incorrect physics. | What has been checked and what remains unverified. | Check |
-| [Shared relationships](examples/shared_relationships.py) | Changing a duplicated assumption leaves downstream results inconsistent. | Which relationships and outputs depend on the assumption. | Understand, reuse, check |
-| [Coupled systems](examples/coupled_systems.py) | An inverse calculation requires a coupled solve across subsystems. | Which existing relationships participate in the coupled solve. | Understand, reuse |
-| [Missing inputs](examples/missing_inputs.py) | A calculation needs information that has not been supplied. | Which additional inputs are required. | Understand, check |
-| [Unsupported inverse](examples/unsupported_inverse.py) | A relationship can be evaluated forwards but not inverted by Bilt. | Why a structurally possible calculation cannot be realised using the available methods. | Understand, check |
-
-The proposed research would compare agents using existing development tools with agents given structured model information and interactive inspection capabilities. We would measure scientific correctness against independent acceptance criteria, alongside reuse of existing mathematics, regressions and development effort.
-
-Passing a dimensional or structural check does not establish scientific validity. Nor does finding a calculation route establish that the calculation can be realised numerically.
-
-[Experimental symbolic inspection](verification/bilt_adapter.py) exposes the actual local equation trees and affine coefficients held by the pinned Bilt version. See [adapter scope and assumptions](verification/README.md).
-
-[Example reports](inspection_reports/README.md) illustrate the information we would like to expose. They are not output from an existing Bilt API.
-
-## Combustion conservation
-
-The new combustion example assumes complete combustion of methane with stoichiometric oxygen,
-no accumulation, no other streams and rounded atomic masses (C=12, H=1, O=16).
-For 16 kg of methane and 64 kg of oxygen:
-
-| Variant | CO₂ (kg) | H₂O (kg) | Total mass | Carbon | Hydrogen | Oxygen |
-| --- | ---: | ---: | --- | --- | --- | --- |
-| Correct | 44 | 36 | Pass | Pass | Pass | Pass |
-| Missing water | 44 | 30 | Fail | Pass | Fail | Fail |
-| Incorrect product composition | 40 | 40 | Pass | Fail | Fail | Fail |
-
-All three variants can be evaluated using the existing Bilt model API. The independent
-[acceptance tests](tests/test_combustion.py) check the balances at several fuel masses;
-they do not establish symbolic identities or general scientific correctness.
-
-If the fuel were unspecified rather than methane, the same numerical masses could
-still be tested for total mass conservation, but the elemental balances could not
-generally be established without additional composition information. The numerical checker reports the constituent balances as unknown while independently assessing total mass.
-
-The purpose is to motivate semantic quantity declarations and deterministic verification
-of independently specified properties, not to claim that Bilt already provides them.
-
-## Experimental composition metadata
-
-[Composition](verification/composition.py) represents a researcher-declared complete
-partition of mass on a named basis. It is independent of Bilt, chemical species,
-and the physical unit used to express the scalar mass.
-
-```python
-from fractions import Fraction
-
-from verification.composition import Composition, decompose_mass
-
-methane = Composition("elements", carbon=Fraction(12, 16), hydrogen=Fraction(4, 16))
-blend = Composition("provenance", fossil=Fraction(7, 10), biogenic=Fraction(3, 10))
-
-assert decompose_mass(16.0, methane) == {"carbon": 12.0, "hydrogen": 4.0}
-assert decompose_mass(10.0, blend) == {"fossil": 7.0, "biogenic": 3.0}
-assert decompose_mass(16.0, None) is None
-```
-
-Fractions are exact rational numbers, non-negative and sum to one. Omitted
-constituents mean zero only within the specified complete partition; an
-unknown partition is represented by None. Different bases are not
-interchangeable. Partial compositions and overlapping properties are outside
-this initial prototype.
-
-The examples declare compositions separately from their Bilt equations, using
-model-variable names as keys. The fuel-blending example uses a fixed 70:30
-mass ratio and a separately declared target provenance partition. The same
-decomposition operation applies to both examples without any domain-specific
-logic. Tests evaluate actual Bilt model outputs and compare the projected
-masses with independent expected values.
-
-This is experimental metadata, not a Bilt quantity kind or unit.
-
-## Numerical conservation analysis
-
-[check_conservation](verification/conservation.py) evaluates total mass and
-declared constituent balances at a single evaluated model state. The caller
-specifies incoming and outgoing quantities, their independently declared
-compositions, a basis, constituent names and an absolute tolerance in a
-common mass unit. The boundary must be complete, with no accumulation or
-other sources or sinks.
-
-[The executable demo](examples/conservation_demo.py) uses actual Bilt model
-outputs, not a second implementation of their equations:
-
-| Model | Total mass | Constituent balances |
-| --- | --- | --- |
-| Correct combustion | Satisfied | Satisfied |
-| Missing water | Violated | Hydrogen and oxygen violated |
-| Incorrect product composition | Satisfied | Carbon, hydrogen and oxygen violated |
-| Unknown fuel composition | Satisfied | Unknown |
-| Correct fuel blending | Satisfied | Satisfied |
-| Incorrect feed ratio (60:40 vs declared 70:30) | Satisfied | Fossil and biogenic mass violated |
-
-Residuals are incoming minus outgoing. A status of satisfied means only that
-the numerical residual is within the specified tolerance at that input.
-Missing metadata, incompatible composition bases or a constituent outside
-the declared basis produce unknown constituent results with explicit reasons,
-without suppressing the total mass result. No LLM or chemistry library is used.
-
-The original independent acceptance tests are retained. Symbolic proof,
-automatic equation extraction, machine-readable reporting and controlled
-agent evaluation remain separate research tasks.
-
-## Run
-
-Requires Python 3.15, uv and Rust (Bilt is pinned to the source commit for 0.4.1).
+Requires Python 3.15, uv and Rust. Bilt is pinned to its 0.4.1 source revision.
 
 ```sh
 uv sync
+uv run python -m verification combustion --variant elemental-error --method symbolic
+uv run python -m verification combustion --variant elemental-error --method numerical
 uv run pytest
-uv run bilt check examples
-uv run python -m examples.demo
 ```
 
-The tests check the intended behaviour, including the expected failure and the intentionally incorrect physics. The demo prints actual evaluation results and errors.
+Both reports concern the same model, which conserves total mass but not
+carbon, hydrogen or oxygen. The symbolic report establishes exact affine
+implication or provides an algebraic counterexample. The numerical report
+checks the evaluated state within a stated tolerance. Neither establishes
+the scientific validity of the whole model.
 
-## Scope
+Use `--method inspection` to obtain local equations and affine coefficients
+without evaluating conservation. All CLI reports are JSON.
 
-The examples are synthetic, not extracts from private models. They demonstrate the problems and capabilities, not that AI agents necessarily make these mistakes or that inspection improves their performance. That is what we would like to investigate.
+## Conservation demonstrator
+
+For a complete methane combustion boundary with 16 kg of fuel and 64 kg of
+oxygen, rounded atomic masses (C=12, H=1, O=16), and no accumulation:
+
+| Variant | CO₂ (kg) | H₂O (kg) | Mass | Carbon | Hydrogen | Oxygen |
+| --- | ---: | ---: | --- | --- | --- | --- |
+| `correct` | 44 | 36 | Verified | Verified | Verified | Verified |
+| `mass-error` | 44 | 30 | Violated | Verified | Violated | Violated |
+| `elemental-error` | 40 | 40 | Verified | Violated | Violated | Violated |
+| `unknown-fuel` | 44 | 36 | Verified | Unknown | Unknown | Unknown |
+
+The statuses describe symbolic identities over the scalar affine equations,
+not physical admissibility or universal scientific correctness. The unknown
+fuel case reuses the same equations but removes the fuel composition metadata;
+it does not represent a new physical reaction model.
+
+A second application, `fuel-blending`, uses the same generic composition and
+verification machinery to check declared fossil and biogenic mass provenance.
+The `correct` variant approximates a 70:30 blend; `provenance-error` models a
+60:40 blend against the same declared target. Both conserve total mass.
+The nominally correct blend passes numerical tolerance checks but its
+stored binary coefficient for 3/7 is not an exact rational identity for
+the declared 70:30 split. This is intentionally reported, not rounded away.
+
+No chemistry library or LLM is needed. Composition metadata is supplied by
+the researcher, not inferred from names or scientific knowledge embedded
+in the verifier.
+
+## Other modelling examples
+
+| Example | Problem demonstrated |
+| --- | --- |
+| [Redundant constraints](examples/redundant_constraints.py) | Composition introduces competing definitions. |
+| [Missed calculation route](examples/missed_calculation_route.py) | Existing equations already support a requested output. |
+| [Incorrect physics](examples/incorrect_physics.py) | Dimensionally valid equations can represent incorrect physics. |
+| [Shared relationships](examples/shared_relationships.py) | Duplicated assumptions cause inconsistent downstream results. |
+| [Coupled systems](examples/coupled_systems.py) | An inverse calculation requires coupled equations. |
+| [Missing inputs](examples/missing_inputs.py) | A calculation requires information not supplied. |
+| [Unsupported inverse](examples/unsupported_inverse.py) | Structural possibility does not imply numerical solvability. |
+
+These examples motivate broader research into structural inspection and
+mathematical reuse. Their [illustrative reports](inspection_reports/README.md)
+are design sketches, not generated compiler evidence.
+
+## Repository organisation
+
+- [examples/](examples/) — Bilt models, independently declared compositions,
+  reproducible cases and human-readable demonstrations.
+- [verification/](verification/) — composition metadata, numerical balances,
+  a Bilt symbolic adapter, exact affine implication and JSON reporting.
+- [tests/](tests/) — independent scientific acceptance criteria, verifier
+  unit tests and end-to-end CLI checks.
+- [PROVENANCE.md](PROVENANCE.md) — scientific assumptions and example origins.
+
+See the [verification documentation](verification/README.md) for the
+mathematical scope and report contract.
+
+## Research opportunity
+
+We propose to investigate whether structured mathematical information and
+independently verifiable evidence help existing AI coding agents:
+
+- Understand existing scientific relationships, assumptions and dependencies.
+- Reuse available mathematics instead of duplicating calculations.
+- Identify modelling problems, avoid scientific regressions and recognise
+  when a claim cannot be established.
+
+A future evaluation would compare conventional coding tools, structured
+inspection, and inspection plus deterministic verification. Independent
+acceptance criteria would assess scientific correctness, reuse, regressions,
+false assurance and recognition of missing information.
+
+This repository demonstrates technical feasibility only. It contains
+synthetic examples, not proprietary source code or data, and provides no
+evidence yet that AI agent performance improves.
+
+## Limitations and development checks
+
+The verifier supports complete mass partitions and local scalar affine
+equalities; nonlinear, hierarchical and tensor semantics, physical
+inequalities and execution behaviour are outside its proof scope.
+The Bilt adapter accesses private interfaces at a pinned revision.
+A stable public interface, wider scientific domains and controlled agent
+evaluation are proposed research, not completed work.
+
+```sh
+uv run ruff check .
+uv run ruff format --check .
+uv run bilt check examples
+uv run pytest
+uv run python -m examples.demo
+```

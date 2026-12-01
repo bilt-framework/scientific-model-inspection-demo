@@ -83,3 +83,27 @@ to 3/7. Its intended 70:30 provenance ratio passes numerical tolerance tests
 but is not an exact rational identity of the traced equation. The symbolic
 checker deliberately reports this distinction rather than rationalising the
 stored coefficient. A future tolerance or interval policy should be explicit.
+
+## Machine-readable evidence (schema version 1)
+
+Run `uv run python -m verification --help` for available models and options.
+The CLI supports the six registered conservation cases. The JSON report
+identifies the model, variant, method, local equations, declared boundary
+and composition metadata. Exact rational values are encoded as strings
+(e.g. "3/4" or "0"), not rounded JSON numbers.
+
+| Method | Property statuses | Evidence |
+| --- | --- | --- |
+| inspection | No property results | Local equations and affine coefficients |
+| numerical | satisfied, violated, unknown | Input, evaluated boundary values, absolute tolerance, residuals in kg |
+| symbolic | verified, violated, unknown, unsupported | Reduced affine residuals, exact algebraic witnesses or reasons |
+
+Numerical options `--input-mass` and `--atol` are only available for the
+numerical method. A successful CLI invocation returns a report even if a
+property is violated: the result is evidence, not an exit-code pass/fail
+assertion. Invalid arguments are rejected.
+
+All reports explicitly leave overall scientific validity unestablished.
+The source equations are the actual traced relationships, not a separate
+copy of the model. The report schema is experimental and intended for
+research use rather than a stable production API.

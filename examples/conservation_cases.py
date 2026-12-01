@@ -8,6 +8,7 @@ from bilt.units import kilogram
 
 from examples import combustion, fuel_blending
 from verification.composition import Composition
+from verification.conservation import ConservationResult, check_conservation
 
 
 @dataclass(frozen=True)
@@ -22,10 +23,18 @@ class ConservationCase:
     constituents: tuple[str, ...]
     evaluate: Callable[[float], dict[str, float]]
 
+    def check(self, values: Mapping[str, float], *, atol: float = 1e-9) -> ConservationResult:
+        return check_conservation(
+            {name: values[name] for name in self.incoming},
+            {name: values[name] for name in self.outgoing},
+            self.compositions,
+            basis=self.basis,
+            constituents=self.constituents,
+            atol=atol,
+        )
 
-def combustion_case(
-    model: Implementation, compositions: Mapping[str, Composition | None]
-) -> ConservationCase:
+
+def combustion_case(model: Implementation, compositions: Mapping[str, Composition | None]) -> ConservationCase:
     def evaluate(mass: float) -> dict[str, float]:
         with model:
             result = combustion.Combustion(fuel=mass * kilogram)
