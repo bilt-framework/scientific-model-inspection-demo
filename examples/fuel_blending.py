@@ -24,11 +24,17 @@ def feed_ratio(biofuel: Mass, fossil_fuel: Mass) -> bool:
 
 
 @equation
+def incorrect_feed_ratio(biofuel: Mass, fossil_fuel: Mass) -> bool:
+    return biofuel == (2.0 / 3.0) * fossil_fuel
+
+
+@equation
 def blending(blended_fuel: Mass, fossil_fuel: Mass, biofuel: Mass) -> bool:
     return blended_fuel == fossil_fuel + biofuel
 
 
 model = Implementation(FuelBlend, [feed_ratio, blending])
+incorrect_model = Implementation(FuelBlend, [incorrect_feed_ratio, blending])
 
 # A declared 70:30 mass-provenance target; not inferred from the equations.
 compositions: dict[str, Composition | None] = {

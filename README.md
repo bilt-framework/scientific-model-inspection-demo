@@ -48,7 +48,7 @@ they do not establish symbolic identities or general scientific correctness.
 
 If the fuel were unspecified rather than methane, the same numerical masses could
 still be tested for total mass conservation, but the elemental balances could not
-generally be established without additional composition information. The prototype now represents this missing metadata explicitly; automatic balance checking and abstention are future work.
+generally be established without additional composition information. The numerical checker reports the constituent balances as unknown while independently assessing total mass.
 
 The purpose is to motivate semantic quantity declarations and deterministic verification
 of independently specified properties, not to claim that Bilt already provides them.
@@ -85,10 +85,38 @@ decomposition operation applies to both examples without any domain-specific
 logic. Tests evaluate actual Bilt model outputs and compare the projected
 masses with independent expected values.
 
-This is experimental metadata, not a Bilt quantity kind or unit, nor a
-conservation verifier. The next step is to evaluate declared balances on a
-specified system boundary. Symbolic proof and automatic equation extraction
-remain separate research tasks.
+This is experimental metadata, not a Bilt quantity kind or unit.
+
+## Numerical conservation analysis
+
+[check_conservation](verification/conservation.py) evaluates total mass and
+declared constituent balances at a single evaluated model state. The caller
+specifies incoming and outgoing quantities, their independently declared
+compositions, a basis, constituent names and an absolute tolerance in a
+common mass unit. The boundary must be complete, with no accumulation or
+other sources or sinks.
+
+[The executable demo](examples/conservation_demo.py) uses actual Bilt model
+outputs, not a second implementation of their equations:
+
+| Model | Total mass | Constituent balances |
+| --- | --- | --- |
+| Correct combustion | Satisfied | Satisfied |
+| Missing water | Violated | Hydrogen and oxygen violated |
+| Incorrect product composition | Satisfied | Carbon, hydrogen and oxygen violated |
+| Unknown fuel composition | Satisfied | Unknown |
+| Correct fuel blending | Satisfied | Satisfied |
+| Incorrect feed ratio (60:40 vs declared 70:30) | Satisfied | Fossil and biogenic mass violated |
+
+Residuals are incoming minus outgoing. A status of satisfied means only that
+the numerical residual is within the specified tolerance at that input.
+Missing metadata, incompatible composition bases or a constituent outside
+the declared basis produce unknown constituent results with explicit reasons,
+without suppressing the total mass result. No LLM or chemistry library is used.
+
+The original independent acceptance tests are retained. Symbolic proof,
+automatic equation extraction, machine-readable reporting and controlled
+agent evaluation remain separate research tasks.
 
 ## Run
 
