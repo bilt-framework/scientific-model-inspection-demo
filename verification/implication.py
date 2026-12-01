@@ -86,9 +86,7 @@ class AffineSystem:
             values[column] = Fraction(1)
         for index, column in enumerate(self.pivots):
             row = self.rows[index]
-            values[column] = -row[-1] - sum(
-                (a * b for a, b in zip(row[:-1], values, strict=True)), Fraction(0)
-            )
+            values[column] = -row[-1] - sum((a * b for a, b in zip(row[:-1], values, strict=True)), Fraction(0))
         return Implication(
             "violated",
             residual=reduced,

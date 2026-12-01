@@ -37,9 +37,11 @@ def test_combustion(model: Implementation, expected: tuple[str, ...]) -> None:
                 assert row is not None
                 assert row.constant + sum(coefficient * witness[name] for name, coefficient in row.coefficients) == 0
             assert result.residual is not None
-            assert result.residual.constant + sum(
-                coefficient * witness[name] for name, coefficient in result.residual.coefficients
-            ) != 0
+            assert (
+                result.residual.constant
+                + sum(coefficient * witness[name] for name, coefficient in result.residual.coefficients)
+                != 0
+            )
 
 
 def test_zero_input_can_hide_an_error() -> None:
