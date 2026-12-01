@@ -23,9 +23,7 @@ class ConservationCase:
     evaluate: Callable[[float], dict[str, float]]
 
 
-def combustion_case(
-    model: Implementation, compositions: Mapping[str, Composition | None]
-) -> ConservationCase:
+def combustion_case(model: Implementation, compositions: Mapping[str, Composition | None]) -> ConservationCase:
     def evaluate(mass: float) -> dict[str, float]:
         with model:
             result = combustion.Combustion(fuel=mass * kilogram)
