@@ -28,6 +28,8 @@ The proposed research would compare agents using existing development tools with
 
 Passing a dimensional or structural check does not establish scientific validity. Nor does finding a calculation route establish that the calculation can be realised numerically.
 
+[Experimental symbolic inspection](verification/bilt_adapter.py) exposes the actual local equation trees and affine coefficients held by the pinned Bilt version. See [adapter scope and assumptions](verification/README.md).
+
 [Example reports](inspection_reports/README.md) illustrate the information we would like to expose. They are not output from an existing Bilt API.
 
 ## Combustion conservation
