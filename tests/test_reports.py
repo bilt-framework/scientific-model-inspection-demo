@@ -20,7 +20,9 @@ def test_symbolic_report_has_lossless_evidence() -> None:
     values = {name: Fraction(value) for name, value in carbon["counterexample"].items()}
     for relationship in report["inspection"]["relationships"]:
         row = relationship["affine"]
-        residual = Fraction(row["constant"]) + sum(Fraction(value) * values[name] for name, value in row["coefficients"])
+        residual = Fraction(row["constant"]) + sum(
+            Fraction(value) * values[name] for name, value in row["coefficients"]
+        )
         assert residual == 0
     assert Fraction(report["compositions"]["fuel"]["carbon"]) == Fraction(3, 4)
     assert "absolute_tolerance" not in report
@@ -48,7 +50,9 @@ def test_inspection_only_does_not_claim_verification() -> None:
     assert len(report["inspection"]["relationships"]) == 3
 
 
-@pytest.mark.parametrize("model,variant", [(model, variant) for model, variants in CASES.items() for variant in variants])
+@pytest.mark.parametrize(
+    "model,variant", [(model, variant) for model, variants in CASES.items() for variant in variants]
+)
 @pytest.mark.parametrize("method", ["inspection", "numerical", "symbolic"])
 def test_all_cases_are_json_serialisable(model: str, variant: str, method: str) -> None:
     report = json.loads(report_json(build_report(model, variant, method=method)))
