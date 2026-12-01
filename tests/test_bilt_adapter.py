@@ -87,6 +87,4 @@ def offset(y: float, x: float) -> bool:
 
 def test_affine_constant_and_repeated_variable() -> None:
     result = inspect_model(Implementation(Offset, [offset]))
-    assert result.relationships[0].affine == AffineRelation(
-        (("x", Fraction(-2)), ("y", Fraction(1))), Fraction(-2)
-    )
+    assert result.relationships[0].affine == AffineRelation((("x", Fraction(-2)), ("y", Fraction(1))), Fraction(-2))
