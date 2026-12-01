@@ -9,3 +9,5 @@ No claim is made about AI authorship of historical issues or the effect of inspe
 The coupled springs example follows the public [Bilt worked example](https://bilt-framework.github.io/bilt/worked_examples/two-springs-in-series/).
 
 The combustion example uses the textbook complete-combustion reaction CH4 + 2 O2 -> CO2 + 2 H2O, with rounded atomic masses. The incorrect variants and inputs are synthetic. Acceptance tests evaluate independent mass and elemental balance criteria at selected inputs.
+
+The fixed-ratio fuel blending example is an invented mass-accounting example. Its provenance categories represent mass origin, not lifecycle emissions or carbon intensity. Composition declarations are explicit assumptions, not inferred scientific facts.

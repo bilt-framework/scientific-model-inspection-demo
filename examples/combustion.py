@@ -5,10 +5,13 @@ Fuel is the only independent input; oxygen is supplied stoichiometrically.
 The models contain no other material streams or accumulation.
 """
 
+from fractions import Fraction
 from typing import Annotated
 
 from bilt import Implementation, Interface, Quantity, equation, field, system
 from bilt.units.dimensions import MASS
+
+from verification.composition import Composition
 
 Mass = Annotated[Quantity, MASS]
 
@@ -54,3 +57,13 @@ def incorrect_water(water: Mass, fuel: Mass) -> bool:
 correct_model = Implementation(Combustion, [oxygen_supply, carbon_dioxide_production, water_production])
 mass_error_model = Implementation(Combustion, [oxygen_supply, carbon_dioxide_production, missing_water])
 elemental_error_model = Implementation(Combustion, [oxygen_supply, incorrect_carbon_dioxide, incorrect_water])
+
+# Independent scientific metadata, keyed by model variable name.
+# Rounded atomic masses match the assumptions of the example.
+compositions: dict[str, Composition | None] = {
+    "fuel": Composition("elements", carbon=Fraction(12, 16), hydrogen=Fraction(4, 16)),
+    "oxygen": Composition("elements", oxygen=1),
+    "carbon_dioxide": Composition("elements", carbon=Fraction(12, 44), oxygen=Fraction(32, 44)),
+    "water": Composition("elements", hydrogen=Fraction(2, 18), oxygen=Fraction(16, 18)),
+}
+unknown_fuel_compositions = compositions | {"fuel": None}

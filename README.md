@@ -17,6 +17,7 @@ We would like to investigate whether giving existing AI coding agents access to 
 | [Redundant constraints](examples/redundant_constraints.py) | Two working models define the same quantity. Connecting them introduces a redundant constraint. | Which equations contribute to the conflict. | Understand, reuse, check |
 | [Missed calculation route](examples/missed_calculation_route.py) | A new calculation is already supported by the model. | Which existing equations can be used to obtain the requested result. | Reuse |
 | [Combustion conservation](examples/combustion.py) | Dimensionally consistent models violate total mass or elemental conservation. | Which independently declared balances are satisfied, violated or cannot be assessed. | Check |
+| [Fuel blending](examples/fuel_blending.py) | Total fuel mass alone does not describe its provenance. | How declared fossil and biogenic mass fractions partition a quantity. | Understand, check |
 | [Incorrect physics](examples/incorrect_physics.py) | A dimensionally consistent equation represents incorrect physics. | What has been checked and what remains unverified. | Check |
 | [Shared relationships](examples/shared_relationships.py) | Changing a duplicated assumption leaves downstream results inconsistent. | Which relationships and outputs depend on the assumption. | Understand, reuse, check |
 | [Coupled systems](examples/coupled_systems.py) | An inverse calculation requires a coupled solve across subsystems. | Which existing relationships participate in the coupled solve. | Understand, reuse |
@@ -47,11 +48,47 @@ they do not establish symbolic identities or general scientific correctness.
 
 If the fuel were unspecified rather than methane, the same numerical masses could
 still be tested for total mass conservation, but the elemental balances could not
-generally be established without additional composition information. This is a
-proposed abstention case for future verification tools, not implemented semantic checking.
+generally be established without additional composition information. The prototype now represents this missing metadata explicitly; automatic balance checking and abstention are future work.
 
 The purpose is to motivate semantic quantity declarations and deterministic verification
 of independently specified properties, not to claim that Bilt already provides them.
+
+## Experimental composition metadata
+
+[Composition](verification/composition.py) represents a researcher-declared complete
+partition of mass on a named basis. It is independent of Bilt, chemical species,
+and the physical unit used to express the scalar mass.
+
+```python
+from fractions import Fraction
+
+from verification.composition import Composition, decompose_mass
+
+methane = Composition("elements", carbon=Fraction(12, 16), hydrogen=Fraction(4, 16))
+blend = Composition("provenance", fossil=Fraction(7, 10), biogenic=Fraction(3, 10))
+
+assert decompose_mass(16.0, methane) == {"carbon": 12.0, "hydrogen": 4.0}
+assert decompose_mass(10.0, blend) == {"fossil": 7.0, "biogenic": 3.0}
+assert decompose_mass(16.0, None) is None
+```
+
+Fractions are exact rational numbers, non-negative and sum to one. Omitted
+constituents mean zero only within the specified complete partition; an
+unknown partition is represented by None. Different bases are not
+interchangeable. Partial compositions and overlapping properties are outside
+this initial prototype.
+
+The examples declare compositions separately from their Bilt equations, using
+model-variable names as keys. The fuel-blending example uses a fixed 70:30
+mass ratio and a separately declared target provenance partition. The same
+decomposition operation applies to both examples without any domain-specific
+logic. Tests evaluate actual Bilt model outputs and compare the projected
+masses with independent expected values.
+
+This is experimental metadata, not a Bilt quantity kind or unit, nor a
+conservation verifier. The next step is to evaluate declared balances on a
+specified system boundary. Symbolic proof and automatic equation extraction
+remain separate research tasks.
 
 ## Run
 
